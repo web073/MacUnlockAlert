@@ -28,11 +28,15 @@ enum InstallPaths {
       return
     }
     let alert = NSAlert()
-    alert.messageText = "Скопировать Mac Unlock Alert в «Программы»?"
+    alert.messageText = L(
+      "Скопировать Mac Unlock Alert в «Программы»?", "Copy Mac Unlock Alert to Applications?")
     alert.informativeText =
-      "Приложение откроется из папки «Программы». После этого можно извлечь образ диска или удалить загруженную копию."
-    alert.addButton(withTitle: "Скопировать в «Программы»")
-    alert.addButton(withTitle: "Оставить здесь")
+      L(
+        "Приложение откроется из папки «Программы». После этого можно извлечь образ диска или удалить загруженную копию.",
+        "The app will reopen from Applications. You can then eject the disk image or delete the downloaded copy."
+      )
+    alert.addButton(withTitle: L("Скопировать в «Программы»", "Copy to Applications"))
+    alert.addButton(withTitle: L("Оставить здесь", "Keep here"))
     NSApp.activate(ignoringOtherApps: true)
     guard alert.runModal() == .alertFirstButtonReturn else {
       UserDefaults.standard.set(true, forKey: skipKey)
@@ -48,7 +52,10 @@ enum InstallPaths {
           if app != nil && error == nil {
             NSApp.terminate(nil)
           } else {
-            explain("Копия сохранена. Откройте её вручную из папки «Программы».")
+            explain(
+              L(
+                "Копия сохранена. Откройте её вручную из папки «Программы».",
+                "The app was copied. Open it manually from Applications."))
             continueHere()
           }
         }
@@ -57,8 +64,14 @@ enum InstallPaths {
       let occupied = FileManager.default.fileExists(atPath: "/Applications/Mac Unlock Alert.app")
       explain(
         occupied
-          ? "В «Программах» уже есть Mac Unlock Alert. Существующая копия сохранена. Для обновления завершите приложение и замените его в Finder."
-          : "Не удалось скопировать приложение. Перетащите его в «Программы» через Finder. Возможно, потребуется пароль администратора."
+          ? L(
+            "В «Программах» уже есть Mac Unlock Alert. Существующая копия сохранена. Для обновления завершите приложение и замените его в Finder.",
+            "Mac Unlock Alert is already in Applications. Your existing copy is unchanged. To update, quit the app and replace it in Finder."
+          )
+          : L(
+            "Не удалось скопировать приложение. Перетащите его в «Программы» через Finder. Возможно, потребуется пароль администратора.",
+            "Could not copy the app. Drag it to Applications in Finder. You may need an administrator password."
+          )
       )
       continueHere()
     }
@@ -67,7 +80,7 @@ enum InstallPaths {
   static func explain(_ message: String) {
     let alert = NSAlert()
     alert.messageText = message
-    alert.addButton(withTitle: "Продолжить здесь")
+    alert.addButton(withTitle: L("Продолжить здесь", "Continue here"))
     alert.runModal()
   }
 }

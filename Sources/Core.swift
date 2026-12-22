@@ -16,11 +16,28 @@ struct Preferences: Codable {
   var all = false, failures = true, threshold = 3, interval = 30
   var camera = false, location = false, ip = false, battery = false
   var useAddress: Bool?
+  func failureTitle(_ count: Int) -> String {
+    if Language.english {
+      return "\(count) incorrect password " + (count == 1 ? "attempt" : "attempts")
+    }
+    let words: String
+    switch (count % 100, count % 10) {
+    case (11...14, _): words = "неверных вводов"
+    case (_, 1): words = "неверный ввод"
+    case (_, 2...4): words = "неверных ввода"
+    default: words = "неверных вводов"
+    }
+    return "\(count) \(words) пароля"
+  }
   var icons: Bool?
   var ipRegion: Bool?
   func icon(_ symbol: String) -> String { icons == true ? symbol + " " : "" }
-  func locationLine(_ location: String) -> String { icon("📍") + "Локация: " + location }
-  var testMessage: String { icon("✅") + "Mac Unlock Alert — проверка связи" }
+  func locationLine(_ location: String) -> String {
+    icon("📍") + L("Локация: ", "Location: ") + location
+  }
+  var testMessage: String {
+    icon("✅") + L("Mac Unlock Alert — проверка связи", "Mac Unlock Alert — connection test")
+  }
   var enabled = false
 }
 
@@ -40,7 +57,7 @@ struct Detector {
       match = nil
       failures += 1
       if p.failures && failures % max(1, p.threshold) == 0 {
-        return p.icon("⚠️") + "Неверный пароль подряд — \(failures)"
+        return p.icon("⚠️") + p.failureTitle(failures)
       }
     } else if line.contains("unlockLoginKeychainFromScreenLock"),
       line.contains("SecKeychainLogin returned success")
@@ -63,6 +80,16 @@ struct Detector {
         now.timeIntervalSince(last ?? .distantPast) >= Double(p.interval)
       else { return nil }
       last = now
+      if Language.english {
+        let suffix: String
+        switch method {
+        case .password: suffix = " with a password"
+        case .touch: suffix = " with Touch ID"
+        case .watch: suffix = " with Apple Watch"
+        case nil: suffix = ""
+        }
+        return p.icon("🔓") + "Mac unlocked" + suffix
+      }
       return p.icon("🔓") + "Mac разблокирован" + (method?.rawValue ?? "")
     }
     return nil
@@ -105,13 +132,33 @@ enum Vault {
     guard code == errSecSuccess else { throw Issue.vault }
   }
 }
-enum Issue: String, Error {
-  case vault = "Нет доступа к Связке ключей. Проверьте разрешения."
-  case token = "Проверьте токен от @BotFather."
-  case busy = "Бот уже используется. Создайте отдельного бота."
-  case network = "Нет ответа от Telegram. Проверьте подключение."
-  case rejected = "Telegram отклонил сообщение. Проверьте бота и чат."
-  case expired = "Время привязки истекло. Создайте новую ссылку."
+enum Issue: Error {
+  case vault, token, busy, network, rejected, expired
+  var message: String {
+    switch self {
+    case .vault:
+      return L(
+        "Нет доступа к Связке ключей. Проверьте разрешения.",
+        "Keychain access denied. Check permissions.")
+    case .token: return L("Проверьте токен от @BotFather.", "Check your token from @BotFather.")
+    case .busy:
+      return L(
+        "Бот уже используется. Создайте отдельного бота.",
+        "This bot is already in use. Create a dedicated bot.")
+    case .network:
+      return L(
+        "Нет ответа от Telegram. Проверьте подключение.",
+        "No response from Telegram. Check your connection.")
+    case .rejected:
+      return L(
+        "Telegram отклонил сообщение. Проверьте бота и чат.",
+        "Telegram rejected the message. Check the bot and chat.")
+    case .expired:
+      return L(
+        "Время привязки истекло. Создайте новую ссылку.", "This link has expired. Create a new one."
+      )
+    }
+  }
 }
 struct Telegram {
   let token: String

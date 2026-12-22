@@ -32,8 +32,9 @@ for scale in [1, 2] {
       string: name, attributes: [.font: font, .foregroundColor: paint(color)])
     line.draw(at: NSPoint(x: 340 - line.size().width / 2, y: 400 - y - line.size().height / 2))
   }
-  label("Mac Unlock Alert", 43, 32, .bold, 0x10333d)
-  label("Перетащите приложение в папку «Программы»", 83, 17, .medium, 0x355766)
+  label("Mac Unlock Alert", 32, 29, .bold, 0x10333d)
+  label("Перетащите приложение в папку «Программы»", 68, 16, .medium, 0x355766)
+  label("Drag the app to Applications", 90, 15, .medium, 0x355766)
   for x in [166, 514] {
     let path = NSBezierPath(
       roundedRect: NSRect(x: x - 108, y: 112, width: 216, height: 174), xRadius: 32, yRadius: 32)
@@ -53,7 +54,8 @@ for scale in [1, 2] {
   arrow.lineWidth = 5
   paint(0x098071).setStroke()
   arrow.stroke()
-  label("После копирования откройте Mac Unlock Alert из «Программ»", 315, 14, .regular, 0x466471)
+  label("После копирования откройте Mac Unlock Alert из «Программ»", 304, 14, .regular, 0x466471)
+  label("Then open Mac Unlock Alert from Applications", 324, 13, .regular, 0x466471)
   NSGraphicsContext.current = nil
   let suffix = scale == 1 ? "" : "@2x"
   try bmp.representation(using: .png, properties: [:])!.write(

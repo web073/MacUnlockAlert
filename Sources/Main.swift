@@ -1,13 +1,18 @@
+import Combine
 import SwiftUI
 
 @main @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   static func main() {
+    Language.english = Language.initial(defaults: .standard, preferred: Locale.preferredLanguages)
+    UserDefaults.standard.set(Language.english, forKey: Language.key)
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate
     withExtendedLifetime(delegate) { app.run() }
   }
   lazy var model = Model()
+  let updates = Updates()
+  var badge: AnyCancellable?
   var window: NSWindow!
   var item: NSStatusItem!
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -29,24 +34,22 @@ import SwiftUI
       styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
     window.title = "Mac Unlock Alert"
     window.isReleasedWhenClosed = false
-    window.contentView = NSHostingView(rootView: Content(model: model))
-    window.center()
-    let main = NSMenu()
-    let app = main.addItem(withTitle: "Mac Unlock Alert", action: nil, keyEquivalent: "")
-    let appMenu = NSMenu()
-    appMenu.addItem(
-      withTitle: "Завершить", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-    app.submenu = appMenu
-    let edit = main.addItem(withTitle: "Правка", action: nil, keyEquivalent: "")
-    let sub = NSMenu(title: "Правка")
-    for (title, action, key) in [
-      ("Вырезать", "cut:", "x"), ("Копировать", "copy:", "c"), ("Вставить", "paste:", "v"),
-      ("Выбрать всё", "selectAll:", "a"),
-    ] {
-      sub.addItem(withTitle: title, action: Selector(action), keyEquivalent: key)
+    window.contentView = NSHostingView(rootView: Content(model: model, updates: updates))
+    badge = updates.$available.sink { [weak self] version in
+      guard let item = self?.item else { return }
+      item.length = version == nil ? NSStatusItem.squareLength : NSStatusItem.variableLength
+      item.button?.imagePosition = version == nil ? .imageOnly : .imageLeading
+      item.button?.title = version == nil ? "" : "↑"
+      item.button?.toolTip =
+        version.map { L("Доступна версия ", "Version available: ") + $0 } ?? "Mac Unlock Alert"
     }
-    edit.submenu = sub
-    NSApp.mainMenu = main
+    updates.checkIfDue()
+    Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+      Task { @MainActor in self?.updates.checkIfDue() }
+    }
+    window.center()
+    configureMenu()
+    model.languageChanged = { [weak self] in self?.configureMenu() }
     if model.account == nil
       || NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?
         .enumCodeValue != keyAELaunchedAsLogInItem
@@ -54,21 +57,56 @@ import SwiftUI
       show()
     }
   }
+  func configureMenu() {
+    item.button?.toolTip =
+      updates.available.map { L("Доступна версия ", "Version available: ") + $0 }
+      ?? "Mac Unlock Alert"
+    let main = NSMenu()
+    let app = main.addItem(withTitle: "Mac Unlock Alert", action: nil, keyEquivalent: "")
+    let appMenu = NSMenu()
+    appMenu.addItem(
+      withTitle: L("Завершить", "Quit"), action: #selector(NSApplication.terminate(_:)),
+      keyEquivalent: "q")
+    app.submenu = appMenu
+    let edit = main.addItem(withTitle: L("Правка", "Edit"), action: nil, keyEquivalent: "")
+    let sub = NSMenu(title: L("Правка", "Edit"))
+    for (title, action, key) in [
+      (L("Вырезать", "Cut"), "cut:", "x"), (L("Копировать", "Copy"), "copy:", "c"),
+      (L("Вставить", "Paste"), "paste:", "v"),
+      (L("Выбрать всё", "Select All"), "selectAll:", "a"),
+    ] {
+      sub.addItem(withTitle: title, action: Selector(action), keyEquivalent: key)
+    }
+    edit.submenu = sub
+    NSApp.mainMenu = main
+  }
   func menuNeedsUpdate(_ menu: NSMenu) {
     menu.removeAllItems()
     menu.addItem(withTitle: model.status, action: nil, keyEquivalent: "")
     menu.addItem(.separator())
-    menu.addItem(withTitle: "Открыть настройки…", action: #selector(show), keyEquivalent: ",")
-      .target = self
+    if let version = updates.available {
+      menu.addItem(
+        withTitle: L("Скачать ", "Download ") + version + L(" с GitHub…", " from GitHub…"),
+        action: #selector(openRelease), keyEquivalent: ""
+      ).target = self
+    }
+    menu.addItem(
+      withTitle: L("Открыть настройки…", "Open Settings…"), action: #selector(show),
+      keyEquivalent: ","
+    )
+    .target = self
     if model.account != nil {
       menu.addItem(
-        withTitle: model.preferences.enabled ? "Приостановить" : "Возобновить",
+        withTitle: model.preferences.enabled
+          ? L("Приостановить", "Pause") : L("Возобновить", "Resume"),
         action: #selector(toggle), keyEquivalent: ""
       ).target = self
     }
     menu.addItem(
-      withTitle: "Завершить", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+      withTitle: L("Завершить", "Quit"), action: #selector(NSApplication.terminate(_:)),
+      keyEquivalent: "q")
   }
+  @objc func openRelease() { NSWorkspace.shared.open(Release.page) }
   @objc func show() {
     guard window != nil else { return }
     NSApp.activate(ignoringOtherApps: true)

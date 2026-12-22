@@ -13,7 +13,9 @@ struct NetworkLocation: Decodable {
     return inet_pton(AF_INET, ip, &addr) == 1 || inet_pton(AF_INET6, ip, &addr) == 1
   }
 
-  static func lookup(region: Bool, session: URLSession = .shared) async -> String? {
+  static func lookup(region: Bool, english: Bool = false, session: URLSession = .shared) async
+    -> String?
+  {
     func fetch(_ url: String) async -> Data? {
       let request = URLRequest(
         url: URL(string: url)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 4)
@@ -22,7 +24,9 @@ struct NetworkLocation: Decodable {
       else { return nil }
       return data
     }
-    if region, let data = await fetch("https://ipwho.is/?lang=ru&fields=success,ip,city,country"),
+    if region,
+      let data = await fetch(
+        "https://ipwho.is/?lang=\(english ? "en" : "ru")&fields=success,ip,city,country"),
       let place = try? JSONDecoder().decode(Self.self, from: data), place.success, valid(place.ip)
     {
       let names = [place.city, place.country].compactMap {

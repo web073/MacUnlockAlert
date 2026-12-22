@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "A photo taken at each selected event will be sent to your connected private Telegram chat.";
+"NSLocationUsageDescription" = "Your Mac’s coordinates will be included in selected Telegram alerts.";
+"NSLocationWhenInUseUsageDescription" = "Include your Mac’s coordinates in Telegram alerts.";

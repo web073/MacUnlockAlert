@@ -17,6 +17,7 @@ build/Backdrop
 tiffutil -cathidpicheck build/Install.png build/Install@2x.png -out "$app/Contents/Resources/Install.tiff"
 plutil -lint Info.plist
 cp Info.plist "$app/Contents/"
+cp -R Resources/*.lproj "$app/Contents/Resources/"
 cp LICENSE "$app/Contents/Resources/LICENSE"
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose "$app"

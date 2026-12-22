@@ -1,3 +1,13 @@
+# Mac Unlock Alert 0.1.8
+
+- В разделе «Приложение» можно переключить интерфейс и сообщения Telegram между русским и английским.
+- Добавлены автоматическая и ручная проверка стабильных релизов GitHub. Стрелка у щита сообщает о новой версии.
+- Заголовок ошибки учитывает число попыток, например «3 неверных ввода пароля».
+
+- Switch the interface and Telegram alerts between English and Russian under App.
+- Check GitHub for stable releases automatically or manually. An arrow beside the shield indicates an available update.
+- Password alerts now use singular and plural forms, such as “3 incorrect password attempts”.
+
 # Mac Unlock Alert 0.1.7
 
 ## Что изменилось

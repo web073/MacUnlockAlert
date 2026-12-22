@@ -3,11 +3,21 @@ import ServiceManagement
 import SwiftUI
 
 @MainActor final class Model: ObservableObject {
+  @Published var english = Language.english {
+    didSet {
+      Language.english = english
+      UserDefaults.standard.set(english, forKey: Language.key)
+      notice = ""
+      languageChanged?()
+    }
+  }
+  var languageChanged: (() -> Void)?
   @Published var showDock = NSApp.activationPolicy() == .regular
   func setDock(_ visible: Bool) {
     let window = NSApp.keyWindow
     guard Dock.apply(visible) else {
-      notice = "Не удалось изменить видимость значка Dock."
+      notice = L(
+        "Не удалось изменить видимость значка Dock.", "Could not change Dock icon visibility.")
       return
     }
     showDock = visible
@@ -52,23 +62,25 @@ import SwiftUI
   var queue = [(String, Data?)]()
   var worker: Task<Void, Never>?
   var status: String {
-    if account == nil { return "Нужна настройка" }
-    if !preferences.enabled { return "На паузе" }
-    return running ? "Наблюдение включено" : "Нет доступа к событиям"
+    if account == nil { return L("Нужна настройка", "Setup required") }
+    if !preferences.enabled { return L("На паузе", "Paused") }
+    return running
+      ? L("Наблюдение включено", "Monitoring active")
+      : L("Нет доступа к событиям", "Events unavailable")
   }
   init() {
     preferences =
       UserDefaults.standard.data(forKey: "options").flatMap {
         try? JSONDecoder().decode(Preferences.self, from: $0)
       } ?? Preferences()
-    do { account = try Vault.load() } catch { notice = Issue.vault.rawValue }
+    do { account = try Vault.load() } catch { notice = Issue.vault.message }
     restart()
   }
   func record(_ text: String) {
     events.insert(Date().formatted(date: .omitted, time: .standard) + "   " + text, at: 0)
     events = Array(events.prefix(60))
   }
-  func failure(_ e: Error) { notice = (e as? Issue ?? .network).rawValue }
+  func failure(_ e: Error) { notice = (e as? Issue ?? .network).message }
   func cancel() {
     pairing?.cancel()
     pairing = nil
@@ -125,7 +137,8 @@ import SwiftUI
       account = a
       cancel()
       preferences.enabled = true
-      notice = "Чат подключён. Отправьте тестовое сообщение."
+      notice = L(
+        "Чат подключён. Отправьте тестовое сообщение.", "Chat connected. Send a test message.")
     } catch { failure(error) }
   }
   func disconnect() {
@@ -141,12 +154,12 @@ import SwiftUI
   func test() {
     guard let a = account else { return }
     busy = true
-    notice = "Отправляем…"
+    notice = L("Отправляем…", "Sending…")
     Task {
       defer { busy = false }
       do {
         try await Telegram(token: a.token).send(a.chat, preferences.testMessage)
-        notice = "Telegram принял тестовое сообщение."
+        notice = L("Telegram принял тестовое сообщение.", "Telegram accepted the test message.")
         record(notice)
       } catch { failure(error) }
     }
@@ -155,7 +168,11 @@ import SwiftUI
     do {
       if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
       notice = ""
-    } catch { notice = "Не удалось изменить автозапуск. Проверьте раздел «Объекты входа»." }
+    } catch {
+      notice = L(
+        "Не удалось изменить автозапуск. Проверьте раздел «Объекты входа».",
+        "Could not change login settings. Check Login Items.")
+    }
     login = SMAppService.mainApp.status
   }
   func restart() {
@@ -183,17 +200,20 @@ import SwiftUI
           if let title = self.detector.read(line, at: now, options: self.preferences) {
             self.alert(title, now, id)
           } else if line.contains("loginwindow["), line.contains("kScreenIsUnlocked") {
-            self.record("Разблокировка пропущена по настройкам")
+            self.record(L("Разблокировка пропущена по настройкам", "Unlock skipped by settings"))
           }
         }, ended: { [weak self] in self?.retry(id) })
       running = true
-      record("Чтение событий запущено")
+      record(L("Чтение событий запущено", "Started reading events"))
     } catch { retry(id) }
   }
   func retry(_ id: UUID) {
     guard generation == id else { return }
     running = false
-    record("Поток событий недоступен. Повтор через 15 секунд")
+    record(
+      L(
+        "Поток событий недоступен. Повтор через 15 секунд",
+        "Event stream unavailable. Retrying in 15 seconds"))
     DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.start(id) }
   }
   func alert(_ title: String, _ date: Date, _ id: UUID) {
@@ -204,20 +224,23 @@ import SwiftUI
       guard generation == id else { return }
       let photo = p.camera ? await Camera().shoot() : nil
       guard generation == id else { return }
-      if p.camera && photo == nil { record("Камера недоступна") }
-      if p.battery, let level = batteryLevel() { text += "\nБатарея: " + level }
+      if p.camera && photo == nil { record(L("Камера недоступна", "Camera unavailable")) }
+      if p.battery, let level = batteryLevel() { text += L("\nБатарея: ", "\nBattery: ") + level }
       if p.location, preferences.location,
         let coords = await Position().read(address: p.useAddress == true)
       {
         text += "\n\n" + p.locationLine(coords)
       }
       guard generation == id else { return }
-      if p.ip, preferences.ip, let info = await NetworkLocation.lookup(region: p.ipRegion == true) {
+      if p.ip, preferences.ip,
+        let info = await NetworkLocation.lookup(
+          region: p.ipRegion == true, english: Language.english)
+      {
         text += "\n\n" + info
       }
       guard generation == id else { return }
       if queue.count >= 16 {
-        record("Очередь заполнена, событие пропущено")
+        record(L("Очередь заполнена, событие пропущено", "Queue full. Event skipped"))
         return
       }
       queue.append((text, preferences.camera ? photo : nil))
@@ -234,15 +257,18 @@ import SwiftUI
         guard generation == id else { return }
         queue.removeFirst()
         pending = queue.count
-        record("Telegram принял уведомление")
+        record(L("Telegram принял уведомление", "Telegram accepted the alert"))
       } catch {
         guard generation == id else { return }
         if photo != nil {
           queue[0].1 = nil
-          record("Фото не отправлено. Повторяем текстом")
+          record(
+            L("Фото не отправлено. Повторяем текстом", "Photo delivery failed. Retrying with text"))
           continue
         }
-        record((error as? Issue ?? .network).rawValue + " Повтор через минуту")
+        record(
+          (error as? Issue ?? .network).message
+            + L(" Повтор через минуту", " Retrying in one minute"))
         try? await Task.sleep(nanoseconds: 60_000_000_000)
       }
     }

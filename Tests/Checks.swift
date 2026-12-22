@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 
 final class Mock: URLProtocol {
+  static var status = 200
   static var reply = ""
   static var multipart = false
   static var hosts = [String]()
@@ -14,7 +15,7 @@ final class Mock: URLProtocol {
     client!.urlProtocol(
       self,
       didReceive: HTTPURLResponse(
-        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+        url: request.url!, statusCode: Self.status, httpVersion: nil, headerFields: nil)!,
       cacheStoragePolicy: .notAllowed)
     client!.urlProtocol(
       self, didLoad: Data((request.url!.host == "api.ipify.org" ? "192.0.2.1" : Self.reply).utf8))
@@ -76,7 +77,29 @@ final class Mock: URLProtocol {
     precondition(event(password, 3) == nil && event(unlock, 4) != nil)
     precondition(event(password, 6) == nil && event(unlock, 7) == nil)
     precondition(event(password, 50) == nil && event(unlock, 61) == nil)
-    for i in 1...6 { precondition((event(fail, 62) != nil) == (i % 3 == 0)) }
+    for i in 1...6 {
+      let expected = [3: "3 неверных ввода пароля", 6: "6 неверных вводов пароля"]
+      precondition(event(fail, 62) == expected[i])
+    }
+    for n in [1, 21, 101] { precondition(p.failureTitle(n) == "\(n) неверный ввод пароля") }
+    for n in [2, 4, 23] { precondition(p.failureTitle(n) == "\(n) неверных ввода пароля") }
+    for n in [5, 10, 11, 12, 14, 111] {
+      precondition(p.failureTitle(n) == "\(n) неверных вводов пароля")
+    }
+    var en = p
+    Language.english = true
+    en.icons = true
+    en.threshold = 1
+    var english = Detector()
+    precondition(english.read(fail, at: Date(), options: en) == "⚠️ 1 incorrect password attempt")
+    precondition(en.failureTitle(3) == "3 incorrect password attempts")
+    _ = english.read(password, at: Date(), options: en)
+    precondition(english.read(unlock, at: Date(), options: en) == "🔓 Mac unlocked with a password")
+    precondition(en.locationLine("London") == "📍 Location: London")
+    precondition(
+      en.testMessage.contains("connection test") && Issue.network.message.contains("No response"))
+    Language.english = false
+    print("PASS: Russian and English titles")
     _ = event(fail, 63)
     _ = event(unlock, 64)
     precondition(event(fail, 65) == nil && event(fail, 66) == nil)
@@ -129,6 +152,55 @@ final class Mock: URLProtocol {
     let plain = await NetworkLocation.lookup(region: false, session: geoSession)
     precondition(plain == "IP: 192.0.2.1" && Mock.hosts == ["api.ipify.org"])
     print("PASS: IP city and country, fallback and disabled lookup")
+    let newer = try Release.newer("v0.1.10", than: "0.1.9")
+    precondition(newer == "0.1.10")
+    for tag in ["v0.1.8", "0.1.7"] {
+      let older = try Release.newer(tag, than: "0.1.8")
+      precondition(older == nil)
+    }
+    Mock.hosts = []
+    let stable = #"{"tag_name":"v9.0.0","draft":false,"prerelease":false}"#
+    Mock.reply = stable
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    precondition(Language.initial(defaults: defaults, preferred: ["en-US"]))
+    precondition(!Language.initial(defaults: defaults, preferred: ["ru-RU"]))
+    defaults.set(Data(), forKey: "options")
+    precondition(!Language.initial(defaults: defaults, preferred: ["en-US"]))
+    defaults.set(true, forKey: Language.key)
+    precondition(Language.initial(defaults: defaults, preferred: ["ru-RU"]))
+    let updates = Updates(defaults: defaults, session: geoSession)
+    precondition(updates.automatic)
+    updates.automatic = false
+    updates.checkIfDue()
+    precondition(!updates.checking)
+    updates.check()
+    updates.check()
+    while updates.checking { await Task.yield() }
+    precondition(updates.available == "9.0.0" && Mock.hosts == ["api.github.com"])
+    updates.automatic = true
+    let next = Updates(defaults: defaults, session: geoSession)
+    next.checkIfDue()
+    precondition(!next.checking && !updates.checking && next.available == "9.0.0")
+    Mock.status = 403
+    next.checkIfDue(now: Date().addingTimeInterval(86401))
+    precondition(next.checking)
+    while next.checking { await Task.yield() }
+    precondition(!next.message.isEmpty && next.available == "9.0.0")
+    Mock.status = 200
+    for invalid in [
+      "{}", stable.replacingOccurrences(of: "9.0.0", with: "9.0.0-beta"),
+      #"{"tag_name":"v9.0.0","draft":true,"prerelease":false}"#,
+      #"{"tag_name":"v9.0.0","draft":false,"prerelease":true}"#,
+    ] {
+      Mock.reply = invalid
+      do {
+        _ = try await Release.check(session: geoSession)
+        fatalError("Invalid release")
+      } catch {}
+    }
+    print("PASS: GitHub versions, daily checks, manual override, cache and errors")
     let api = Telegram(
       token: "1:" + String(repeating: "A", count: 30), session: URLSession(configuration: config))
     Mock.reply = #"{"ok":false}"#

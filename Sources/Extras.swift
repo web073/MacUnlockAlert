@@ -104,7 +104,7 @@ final class Position: NSObject, CLLocationManagerDelegate {
     let current = request
     let service = CLGeocoder()
     geocoder = service
-    service.reverseGeocodeLocation(p, preferredLocale: Locale(identifier: "ru_RU")) {
+    service.reverseGeocodeLocation(p, preferredLocale: Locale(identifier: L("ru_RU", "en_US"))) {
       [weak self] places, _ in
       guard let self, self.request == current else { return }
       let place = places?.first

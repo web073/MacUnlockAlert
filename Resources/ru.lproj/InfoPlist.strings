@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Снимок при выбранном событии будет отправлен в подключённый личный чат Telegram.";
+"NSLocationUsageDescription" = "Координаты Mac будут добавлены к выбранным оповещениям в Telegram.";
+"NSLocationWhenInUseUsageDescription" = "Добавлять координаты Mac в уведомления Telegram.";
