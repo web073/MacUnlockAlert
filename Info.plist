@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>MacUnlockAlert</string>
+<key>CFBundleIdentifier</key><string>app.macunlockalert.desktop</string>
+<key>CFBundleName</key><string>Mac Unlock Alert</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>Alert</string>
+<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>0.1.6</string>
+<key>CFBundleDevelopmentRegion</key><string>ru</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSCameraUsageDescription</key><string>Снимок при выбранном событии будет отправлен в подключённый личный чат Telegram.</string>
+<key>NSLocationUsageDescription</key><string>Координаты Mac будут добавлены к выбранным оповещениям в Telegram.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Добавлять координаты Mac в уведомления Telegram.</string>
+</dict></plist>

@@ -1,0 +1,17 @@
+.DS_Store
+.cache/
+build/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+*.key
+*.p12
+*.mobileprovision
+*.dmg
+*.zip
+*.app/
+.swiftpm/
+.build/
+GitHub-preview/
