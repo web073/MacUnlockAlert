@@ -1,3 +1,27 @@
+# Mac Unlock Alert 0.1.7
+
+## Что изменилось
+
+- Щит в строке меню стал крупнее.
+- В уведомлениях Telegram появилась пустая строка между заголовком и датой.
+- В разделе «Уведомления» можно выключить «Показывать название Mac». Дата и время останутся в сообщении, а название сохранится в настройках.
+- В окне DMG теперь видны только приложение и папка «Программы». Убрали лишнюю прокрутку и служебные файлы из окна установки.
+
+## Установка
+
+Для macOS 14 и новее, Apple Silicon и Intel. Скачайте `MacUnlockAlert.dmg` и `SHA256SUMS`. В папке с обоими файлами выполните `shasum -a 256 -c SHA256SUMS`. Если результат проверки — `MacUnlockAlert.dmg: OK`, откройте образ и перетащите приложение в «Программы».
+
+У сборки нет подписи Developer ID и нотариализации Apple. Если macOS блокирует первый запуск, см. [инструкцию в README](https://github.com/web073/MacUnlockAlert/blob/v0.1.7/README.md).
+
+## What's new
+
+- Larger menu bar shield.
+- A blank line separates the Telegram alert title from the date.
+- You can hide the Mac name in Notifications without losing the saved name or hiding the timestamp.
+- The installer window now shows only the app and the Applications folder, without extra scrolling.
+
+Requires macOS 14 or later on Apple Silicon or Intel. This build has no Developer ID signature or Apple notarization. See the [installation guide](https://github.com/web073/MacUnlockAlert/blob/v0.1.7/README.en.md).
+
 # Mac Unlock Alert 0.1.6
 
 ## Русский

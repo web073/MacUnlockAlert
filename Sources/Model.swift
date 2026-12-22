@@ -200,9 +200,7 @@ import SwiftUI
     record(title)
     let p = preferences
     Task {
-      var text =
-        title + "\n" + String(p.name.prefix(60)) + " · "
-        + date.formatted(date: .numeric, time: .standard)
+      var text = p.alertHeader(title, timestamp: date.formatted(date: .numeric, time: .standard))
       guard generation == id else { return }
       let photo = p.camera ? await Camera().shoot() : nil
       guard generation == id else { return }

@@ -16,8 +16,10 @@ import SwiftUI
   func startInterface() {
     _ = Dock.apply(UserDefaults.standard.bool(forKey: Dock.key))
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    item.button?.image = NSImage(
+    let shield = NSImage(
       systemSymbolName: "lock.shield", accessibilityDescription: "Mac Unlock Alert")
+    let size = NSImage.SymbolConfiguration(pointSize: 17, weight: .medium, scale: .medium)
+    item.button?.image = shield?.withSymbolConfiguration(size) ?? shield
     item.button?.toolTip = "Mac Unlock Alert"
     let menu = NSMenu()
     menu.delegate = self

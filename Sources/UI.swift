@@ -215,8 +215,13 @@ struct Content: View {
   }
   var details: some View {
     card {
-      TextField("Название Mac", text: $model.preferences.name).textFieldStyle(.roundedBorder)
-      Text("Название и время события входят в каждое сообщение.").foregroundStyle(.secondary)
+      Toggle(
+        "Показывать название Mac",
+        isOn: Binding(
+          get: { model.preferences.displaysName }, set: { model.preferences.showName = $0 }))
+      if model.preferences.displaysName {
+        TextField("Название Mac", text: $model.preferences.name).textFieldStyle(.roundedBorder)
+      }
       Divider()
       Toggle(
         "Показывать иконки в сообщениях",
@@ -303,7 +308,7 @@ struct Content: View {
         Text(
           "Mac Unlock Alert · "
             + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-              ?? "0.1.6")
+              ?? "0.1.7")
         ).font(.headline)
         Text("Бесплатное приложение")
         Text("Автор — [web073](https://github.com/web073)")

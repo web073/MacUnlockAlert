@@ -44,7 +44,22 @@ final class Mock: URLProtocol {
     let old = try JSONEncoder().encode(Preferences())
     precondition(!String(decoding: old, as: UTF8.self).contains("useAddress"))
     let restored = try JSONDecoder().decode(Preferences.self, from: old)
-    precondition(restored.useAddress == nil)
+    precondition(restored.useAddress == nil && restored.displaysName)
+    var format = restored
+    let timestamp = "22.12.2026, 19:09:41"
+    let title = "Mac разблокирован паролем"
+    let header = format.alertHeader(title, timestamp: timestamp)
+    precondition(header == "Mac разблокирован паролем\n\nMac · 22.12.2026, 19:09:41")
+    format.name = "Рабочий Mac"
+    format.showName = false
+    let hidden = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(format))
+    precondition(hidden.alertHeader(title, timestamp: timestamp) == title + "\n\n" + timestamp)
+    format.showName = true
+    precondition(
+      format.alertHeader(title, timestamp: timestamp) == title + "\n\nРабочий Mac · " + timestamp)
+    format.name = "   "
+    precondition(format.alertHeader(title, timestamp: timestamp) == title + "\n\n" + timestamp)
+    print("PASS: blank line, default, hidden, restored and empty device label")
     print("PASS: dark and normal JPEG, address fallback, legacy preferences")
     var p = Preferences()
     var d = Detector()

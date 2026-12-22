@@ -3,6 +3,16 @@ import Security
 
 struct Preferences: Codable {
   var name = "Mac"
+  // Existing preferences predate the visibility switch and included the name.
+  var showName: Bool?
+  var displaysName: Bool { showName ?? true }
+
+  func alertHeader(_ title: String, timestamp: String) -> String {
+    let label = name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60)
+    let prefix = displaysName && !label.isEmpty ? String(label) + " · " : ""
+    return title + "\n\n" + prefix + timestamp
+  }
+
   var all = false, failures = true, threshold = 3, interval = 30
   var camera = false, location = false, ip = false, battery = false
   var useAddress: Bool?

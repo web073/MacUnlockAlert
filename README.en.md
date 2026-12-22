@@ -36,7 +36,7 @@ Mac Unlock Alert is a free, customizable security app for your Mac. You can keep
 | Section | What it controls |
 | --- | --- |
 | События · Events | Password only by default, or any unlock. Repeated unlock alerts are filtered for 30 seconds. A separate alert fires every third consecutive password failure. |
-| Уведомления · Notifications | Device label, message icons, battery, public IP, IP city and country, location, optional Apple address lookup and camera. Extra fields are off by default. |
+| Уведомления · Notifications | Device label (on by default, turn off «Показывать название Mac» to hide it), message icons, battery, public IP, IP city and country, location, optional Apple address lookup and camera. Extra fields are off by default. |
 | Журнал · Activity | Recent events and the number of pending alerts. |
 | Приложение · App | Launch at login, Dock visibility and Quit. Closing the window keeps the shield menu available. |
 
