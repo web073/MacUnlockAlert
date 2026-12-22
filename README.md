@@ -1,80 +1,76 @@
 <div align="center">
   <img src="docs/images/icon.png" width="100" alt="">
-  <h1>Mac Unlock Alert</h1>
-  <p><a href="https://github.com/web073/MacUnlockAlert/releases/latest/download/MacUnlockAlert.dmg"><img src="docs/images/download-ru.png" width="260" alt="Скачать для macOS"></a></p>
-  <p>Уведомления о разблокировке Mac и попытках ввода пароля в личном чате Telegram.</p>
-  <p><b>Русский</b> · <a href="README.en.md">English</a> · <a href="docs/PRIVACY.md">Приватность</a> · <a href="docs/BUILD.md">Сборка</a></p>
+  <h1>Mac Unlock Alert — Telegram Notifications for macOS</h1>
+  <p><b>English</b> · <a href="README.ru.md">Русский</a></p>
+  <p><a href="https://github.com/web073/MacUnlockAlert/releases/latest/download/MacUnlockAlert.dmg"><img src="docs/images/download-en.png" width="260" alt="Download for macOS"></a></p>
+  <p>Get a private Telegram alert when someone unlocks your Mac or repeatedly enters the wrong password.</p>
 </div>
 
-Mac Unlock Alert – бесплатное приложение для безопасности вашего Mac, с гибкими настройками. Например, можно настроить его так, чтобы оно пропускало привычный вход по отпечатку и сообщало о разблокировке паролем или трёх неверных попытках подряд.
+Mac Unlock Alert is a free, open-source macOS menu bar app. By default, it alerts you when someone unlocks your Mac with a password or enters the wrong password three times in a row. Your everyday Touch ID unlocks stay quiet.
 
-**macOS 14+ · Apple Silicon и Intel · Русский и английский языки**
+Choose **Any method** to include Touch ID and Apple Watch unlocks. You can also attach a webcam snapshot, your Mac’s location or its public IP address to an alert. These extras are off by default. [How your data is handled](docs/PRIVACY.md#privacy)
 
-![Выбор событий и порога ошибок в Mac Unlock Alert](docs/images/events.png)
+**macOS 14+ · Apple Silicon and Intel · English and Russian**
 
-## Что приходит в Telegram
+![Unlock filters and failure threshold](docs/images/events-en.png)
 
-Пример с включёнными зарядом батареи, адресом и данными по IP
+## Example Telegram alert
 
-> Mac разблокирован паролем<br><br>
-> Рабочий Mac · 15.06.2026, 14:32:07<br>
-> Батарея: 97%<br><br>
-> Локация: текущий адрес<br><br>
-> IP: 000.00.000.00<br>
-> Город, Страна
+With battery level, location and IP details enabled, a message looks like this:
 
-По умолчанию отслеживается вход по паролю, а повторные оповещения о разблокировке ограничены интервалом 30 секунд. Режим **«Любым способом»** также учитывает Touch ID и Apple Watch. Если способ неизвестен, придёт «Mac разблокирован». Распознавание Apple Watch экспериментальное.
+> Mac unlocked with a password<br><br>
+> Work Mac · 06/15/2026, 2:32:07 PM<br>
+> Battery: 97%<br><br>
+> Location: 123 Example Street, London<br><br>
+> IP: 192.0.2.42<br>
+> London, United Kingdom
 
-## Установка
+## Install on macOS
 
-1. Скачайте [MacUnlockAlert.dmg](https://github.com/web073/MacUnlockAlert/releases/latest/download/MacUnlockAlert.dmg) и [SHA256SUMS](https://github.com/web073/MacUnlockAlert/releases/latest/download/SHA256SUMS). [Проверьте контрольную сумму](docs/BUILD.md). Если обновляетесь, завершите предыдущую версию через меню щита.
-2. Откройте DMG и перетащите приложение на папку **Applications («Программы»)**. Откройте установленную копию и извлеките образ.
-3. Если запустите приложение прямо из образа, оно предложит скопировать себя. После выбора «Оставить здесь» повторить установку можно в разделе «Приложение».
+1. Download [MacUnlockAlert.dmg](https://github.com/web073/MacUnlockAlert/releases/latest/download/MacUnlockAlert.dmg) and [SHA256SUMS](https://github.com/web073/MacUnlockAlert/releases/latest/download/SHA256SUMS) and [verify the checksum](docs/BUILD.md). Quit any earlier version from the shield menu.
+2. Open the DMG, drag the app to **Applications**, open the installed copy and eject the disk image.
+3. If you launch the app from the disk image, the first button copies it to Applications. The second keeps it in place. You can retry from **App** later.
 
-<img src="docs/images/install.png" width="280" alt="Предложение скопировать Mac Unlock Alert в Программы">
+<img src="docs/images/install-en.png" width="280" alt="Copy to Applications prompt">
 
-### Если macOS не удаётся проверить разработчика
+**First launch.** This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS cannot verify the developer, first check the source. Only if you trust the file, try opening it once, then go to **System Settings → Privacy & Security**, find Mac Unlock Alert and choose **Open Anyway**. See [Apple’s instructions](https://support.apple.com/en-us/102445). Stop if macOS reports malware or a damaged file. Keep system protection enabled. You can also [build from source](docs/BUILD.md).
 
-У этой сборки локальная подпись ad hoc. Сертификата Developer ID и нотариализации Apple нет. Если вы проверили источник и доверяете файлу, после первой попытки запуска откройте **Системные настройки → Конфиденциальность и безопасность**. Найдите сообщение именно о Mac Unlock Alert и нажмите **«Подтвердить вход»** (Open Anyway). Название кнопки зависит от версии macOS. См. [инструкцию Apple](https://support.apple.com/ru-ru/102445).
+## Connect your Telegram bot
 
-Если система сообщает о вредоносном ПО или повреждении файла, остановитесь. Не отключайте системную защиту. Можно [собрать приложение из исходников](docs/BUILD.md).
+1. Send `/newbot` to [@BotFather](https://t.me/BotFather) and create a dedicated Telegram bot. Pairing reads bot updates and can acknowledge earlier messages.
+2. Paste the token into **Telegram** and choose **Continue**. Keep both the token and the pairing link private.
+3. Open the link, press Start in Telegram and verify your name and private chat ID in the app. Confirm to start monitoring.
+4. Use **Send test** to send a text-only test. Lock the screen with **Control + Command + Q**, unlock with your password and compare the **Activity** log with your chat.
 
-## Подключение Telegram
+![Telegram setup with a blank token field](docs/images/telegram-en.png)
 
-1. Откройте [@BotFather](https://t.me/BotFather), отправьте `/newbot` и создайте отдельного бота. Используйте его только для Mac Unlock Alert. При привязке приложение читает обновления бота и может подтвердить старые сообщения.
-2. Вставьте токен в поле на вкладке **Telegram** и нажмите «Продолжить». Никому не передавайте токен или ссылку привязки.
-3. Откройте одноразовую ссылку, нажмите «Старт» в Telegram и сверьте имя и номер чата. Подтвердите получателя в приложении. Наблюдение начнётся сразу.
-4. Нажмите **«Отправить тест»**. Это проверит доставку текста. Для проверки самого события заблокируйте экран сочетанием **⌃⌘Q**, разблокируйте паролем и сравните журнал с чатом.
+## Settings
 
-![Первый шаг подключения Telegram](docs/images/telegram.png)
+| Section | What it controls |
+| --- | --- |
+| Events | Password only by default, or any unlock. Repeated unlock alerts are filtered for 30 seconds. A separate alert fires every third consecutive password failure. |
+| Notifications | Device label (on by default, turn off **Show Mac name** to hide it), message icons, battery, public IP, IP city and country, location, optional Apple address lookup and camera. Extra fields are off by default. |
+| Activity | Recent events and the number of pending alerts. |
+| App | Language, update checks, launch at login and Dock visibility. Closing the window keeps the shield menu available. |
 
-## Настройка уведомлений
+![Optional message fields](docs/images/options-en.png)
 
-В «Уведомлениях» можно задать имя Mac или выключить «Показывать название Mac». Тогда строка начнётся сразу с даты. Также можно включить иконки и добавить заряд батареи, внешний IP, город и страну по IP, геопозицию или фотографию. Дополнительные поля изначально выключены. При VPN город по IP может относиться к серверу VPN.
+Camera and location need macOS permission. The app can retry a dark shot once and sends one image. Only enable the camera with the consent of anyone in view. IP geography can reflect a VPN exit. [Read about local storage and data recipients](docs/PRIVACY.md#privacy).
 
-![Дополнительные поля и разрешения](docs/images/options.png)
+![Application settings](docs/images/app-en.png)
 
-Камера и геопозиция требуют разрешения macOS. При почти чёрном кадре программа повторяет съёмку один раз. В чат уходит один снимок. Включайте камеру только с согласия людей в кадре. [Какие данные хранятся на Mac и передаются другим сервисам](docs/PRIVACY.md).
+## Language and updates
 
-## Язык и обновления
+Choose **App → Язык / Language** to change the interface and future Telegram alerts together. For example, the default failure threshold produces **3 incorrect password attempts**.
 
-В разделе **«Приложение» → «Язык / Language»** можно сменить язык интерфейса и новых уведомлений Telegram. При стандартном пороге ошибок заголовок будет «3 неверных ввода пароля».
+The app checks GitHub for a stable release on launch and daily while running. An arrow next to the shield indicates an update. Open the shield menu to visit the release page. Downloads and installation are manual. Under **App**, you can turn off automatic checks or select **Check for updates**.
 
-При запуске и затем раз в сутки приложение проверяет стабильные релизы на GitHub. Если рядом со щитом появилась стрелка вверх, откройте меню щита и перейдите на страницу релиза. Скачивание и установка выполняются вручную. В разделе «Приложение» можно отключить автоматическую проверку или нажать «Проверить обновления».
+## Limits and removal
 
-## Работа в фоне
+The app monitors your current session after login. It reads loginwindow markers that may change with macOS updates. It never receives your password. Any-unlock mode can identify a password, Touch ID or Apple Watch. Watch detection is experimental. Unknown methods get a generic alert. Check detection after updating macOS.
 
-Значок щита в строке меню открывает настройки и позволяет приостановить наблюдение. Закрытие окна оставляет приложение запущенным. Автозапуск при входе и значок Dock включаются отдельно в разделе «Приложение».
+Up to 16 prepared alerts wait in memory. A failed photo upload falls back to text. Network failures can cause duplicates. Pausing or quitting clears the queue. When reporting problems, share versions and reproduction steps without tokens, pairing links, IPs, locations, photos or raw logs.
 
-![Настройки запуска и значка Dock](docs/images/app.png)
+To uninstall, turn off launch at login and select Telegram → **Disconnect** to remove the bot from Keychain. Quit from the shield menu and trash the app. Delete Telegram history separately.
 
-- Приложение работает после входа в сеанс пользователя. Первый вход после перезагрузки и события до запуска приложения оно не отслеживает.
-- Способ разблокировки определяется по записям loginwindow. После обновления macOS проверьте распознавание в журнале. Приложение не получает символы пароля.
-- До 16 подготовленных уведомлений ждут отправки в памяти. После ошибки отправки фото повторяется только текст. При сбое сети возможны дубли. Пауза или выход очищают очередь.
-- Для сообщения об ошибке укажите версию macOS, версию приложения и шаги для повторения. Не прикладывайте токены, ссылку привязки, координаты, IP, фотографии или необработанные журналы.
-
-## Удаление
-
-Выключите автозапуск, затем в разделе Telegram нажмите «Отключить», чтобы удалить данные бота из Связки ключей. Завершите приложение через меню щита и переместите его в Корзину. История чата удаляется отдельно в Telegram.
-
-**Автор — [web073](https://github.com/web073)** · [MIT](LICENSE) · [Сборка и тестирование](docs/BUILD.md)
+[Release history](CHANGELOG.md) · **Author — [web073](https://github.com/web073)** · [MIT](LICENSE) · [Build and test](docs/BUILD.md)
